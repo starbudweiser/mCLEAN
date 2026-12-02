@@ -36,6 +36,7 @@ enum SettingsWindow {
         w.styleMask = [.titled, .closable]
         w.title = L("menu.settings")
         w.isReleasedWhenClosed = false
+        w.sable()
         w.setContentSize(hosting.view.fittingSize) // taille réelle avant le placement (sinon 1×1 jusqu'à l'affichage)
         w.center()
         if let anchor { place(w, below: anchor) }
