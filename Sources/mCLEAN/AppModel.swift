@@ -47,7 +47,7 @@ final class AppModel: ObservableObject {
         }
     }
     var panelOpen = false
-    let updater = UpdateEngine.shared  // mise à jour automatique commune (_tools/shared/Updater.swift)
+    let updater = UpdateEngine.shared  // mise à jour automatique commune (DEV/_TOOLS/shared/Updater.swift)
     var onChange: (() -> Void)?
 
     private var timer: Timer?
