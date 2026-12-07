@@ -14,7 +14,8 @@ T = [
 # --- panneau
 ("panel.available", "disponibles", "available", "disponibles", "disponibili"),
 ("panel.swap", "Swap : %@", "Swap: %@", "Swap: %@", "Swap: %@"),
-("legend.app", "Mémoire des applis", "App memory", "Memoria de apps", "Memoria app"),
+("legend.app", "Mémoire des processus", "Process memory", "Memoria de los procesos", "Memoria dei processi"),
+("hogs.others", "Autres processus (environ)", "Other processes (approx.)", "Otros procesos (aprox.)", "Altri processi (circa)"),
 ("legend.wired", "Mémoire résidente", "Wired memory", "Memoria residente", "Memoria residente"),
 ("legend.compressed", "Compressée", "Compressed", "Comprimida", "Compressa"),
 ("legend.cached", "Cache de fichiers", "File cache", "Caché de archivos", "Cache dei file"),

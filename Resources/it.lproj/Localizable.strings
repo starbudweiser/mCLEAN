@@ -9,7 +9,8 @@
 "menu.quit" = "Esci";
 "panel.available" = "disponibili";
 "panel.swap" = "Swap: %@";
-"legend.app" = "Memoria app";
+"legend.app" = "Memoria dei processi";
+"hogs.others" = "Altri processi (circa)";
 "legend.wired" = "Memoria residente";
 "legend.compressed" = "Compressa";
 "legend.cached" = "Cache dei file";

@@ -24,7 +24,12 @@ struct PanelView: View {
                 gauge
                 breakdown
                 if model.history.count > 1 { Sparkline(values: model.history).frame(height: 28) }
-                if !model.hogs.isEmpty { list(L("section.hogs"), apps: model.hogs, inactive: false) }
+                if !model.hogs.isEmpty {
+                    VStack(alignment: .leading, spacing: Socle.M.space1) {
+                        list(L("section.hogs"), apps: model.hogs, inactive: false)
+                        others
+                    }
+                }
                 if !model.inactive.isEmpty { list(L("section.inactive"), apps: model.inactive, inactive: true) }
             }
             .padding(Socle.M.space4)
@@ -121,6 +126,18 @@ struct PanelView: View {
             Text(title).socle(Socle.T.body).foregroundStyle(Socle.C.text)
             Spacer()
             Text(MemoryFormat.size(bytes)).socle(Socle.T.monoSm).foregroundStyle(Socle.C.textMuted)
+        }
+    }
+
+    /// Ce que la liste ne montre pas : mémoire des processus moins les applis affichées (approché, l'empreinte compte aussi le compressé).
+    private var others: some View {
+        let listed = model.hogs.reduce(UInt64(0)) { $0 + $1.bytes }
+        let rest = model.snapshot.app > listed ? model.snapshot.app - listed : 0
+        return HStack(spacing: Socle.M.space2) {
+            Color.clear.frame(width: 18, height: 18)
+            Text(L("hogs.others")).socle(Socle.T.body).foregroundStyle(Socle.C.textMuted).lineLimit(1)
+            Spacer()
+            Text(MemoryFormat.size(rest)).socle(Socle.T.monoSm).foregroundStyle(Socle.C.textMuted)
         }
     }
 

@@ -9,7 +9,8 @@
 "menu.quit" = "Quit";
 "panel.available" = "available";
 "panel.swap" = "Swap: %@";
-"legend.app" = "App memory";
+"legend.app" = "Process memory";
+"hogs.others" = "Other processes (approx.)";
 "legend.wired" = "Wired memory";
 "legend.compressed" = "Compressed";
 "legend.cached" = "File cache";

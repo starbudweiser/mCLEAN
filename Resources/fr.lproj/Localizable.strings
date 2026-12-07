@@ -9,7 +9,8 @@
 "menu.quit" = "Quitter";
 "panel.available" = "disponibles";
 "panel.swap" = "Swap : %@";
-"legend.app" = "Mémoire des applis";
+"legend.app" = "Mémoire des processus";
+"hogs.others" = "Autres processus (environ)";
 "legend.wired" = "Mémoire résidente";
 "legend.compressed" = "Compressée";
 "legend.cached" = "Cache de fichiers";
