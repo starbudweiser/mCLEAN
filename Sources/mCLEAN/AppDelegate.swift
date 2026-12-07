@@ -37,14 +37,14 @@ final class StatusController: NSObject, NSMenuDelegate {
     init(model: AppModel) {
         self.model = model
         super.init()
-        // Roue du panneau : préférences directement ; clic droit sur l'icône : menu complet.
-        let hosting = NSHostingController(rootView: PanelView(onMenu: { [weak self] _ in self?.openSettings() }).environmentObject(model))
-        hosting.sizingOptions = .preferredContentSize
-        popover.contentViewController = hosting
         popover.behavior = .transient
         popover.animates = false
+        // Le panneau n'existe que pendant qu'il est ouvert : fermé, il ne se recalcule plus à chaque relevé.
         NotificationCenter.default.addObserver(forName: NSPopover.didCloseNotification, object: popover, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.model.panelOpen = false }
+            MainActor.assumeIsolated {
+                self?.model.panelOpen = false
+                self?.popover.contentViewController = nil
+            }
         }
         if let button = item.button {
             button.target = self
@@ -55,10 +55,19 @@ final class StatusController: NSObject, NSMenuDelegate {
         render()
     }
 
+    /// Contenu du panneau, construit à l'ouverture. Roue du panneau : préférences directement ; clic droit sur l'icône : menu complet.
+    private func preparePanel() {
+        guard popover.contentViewController == nil else { return }
+        let hosting = NSHostingController(rootView: PanelView(onMenu: { [weak self] _ in self?.openSettings() }).environmentObject(model))
+        hosting.sizingOptions = .preferredContentSize
+        popover.contentViewController = hosting
+    }
+
     #if MCLEAN_SELFTEST
     /// Essai : ouvre le panneau (rendu invisible) et renvoie les cadres de l'icône et du panneau.
     func probe() -> (button: NSRect?, screen: NSRect?, popover: NSRect?) {
         guard let button = item.button, let window = button.window else { return (nil, nil, nil) }
+        preparePanel()
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         popover.contentViewController?.view.window?.alphaValue = 0
         RunLoop.main.run(until: Date().addingTimeInterval(0.5))
@@ -81,6 +90,7 @@ final class StatusController: NSObject, NSMenuDelegate {
             model.panelOpen = true
             model.refreshApps()
             NSApp.activate()
+            preparePanel()
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             popover.contentViewController?.view.window?.makeKey() // sinon le premier clic dans le panneau ne fait que l'activer
         }
@@ -125,11 +135,17 @@ final class StatusController: NSObject, NSMenuDelegate {
 
     @objc private func quit() { NSApp.terminate(nil) }
 
+    /// Ce que l'icône affiche au dernier rendu : rien n'est redessiné tant que ça ne change pas.
+    private var lastRendered = ""
+
     private func render() {
         guard let button = item.button else { return }
         let s = model.settings
         let snapshot = model.snapshot
         let text = s.showPercent ? MemoryFormat.percent(snapshot.usedFraction) : MemoryFormat.size(snapshot.available)
+        let key = "\(s.statusDisplay)|\(text)|\(Int(snapshot.usedFraction * 100))|\(snapshot.pressure)|\(model.cleaning != nil ? Int(angle) : 0)"
+        if key == lastRendered, model.cleaning == nil, spinner == nil { return }
+        lastRendered = key
         button.title = s.statusDisplay == .iconOnly ? "" : text
         button.font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .medium)
         // .noImage ne suffit pas : la barre de menus affichait quand même l'image (et rien d'autre). On la retire.
