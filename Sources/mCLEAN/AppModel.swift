@@ -87,6 +87,7 @@ final class AppModel: ObservableObject {
         Journal.write("démarrage", "v\(version), \(Journal.summary(snapshot))")
         updater.configure(repo: "mCLEAN", lang: { Bundle.main.preferredLocalizations.first ?? "en" })
         updater.autoCheck = { [weak self] in self?.settings.autoUpdate ?? true }
+        updater.autoInstall = { [weak self] in self?.settings.autoUpdate ?? true }
         updater.canInstall = { [weak self] in self?.cleaning == nil }
         updater.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &bag)
         updater.start()
